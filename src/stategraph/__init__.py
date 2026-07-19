@@ -1,0 +1,40 @@
+"""StateGraph — semantic state provenance for AI agents.
+
+Where AgentTrace records what an agent *executed*, StateGraph records what it
+*believed*, why the belief changed, and which decisions depended on it. The v0.1
+invariant: every decision references the active claims that justify it, and every
+active claim traces back to evidence or an explicitly declared assumption.
+
+    from stategraph import Trace, check_invariant, explain_claim
+
+    t = Trace.start("run")
+    ev = t.observe("validator", {"status": "invalid"}, observed_at="2026-07-19")
+    c  = t.claim("device_1", "certificate_status", "invalid", supported_by=[ev])
+    t.decide("recommend_renewal", depends_on=[c])
+    assert not check_invariant(t.finish())
+"""
+
+from .diff import TraceDiff, compare
+from .model import Claim, ClaimStatus, Conflict, Decision, Evidence, Transition
+from .queries import active_state, downstream, explain_claim, unresolved_conflicts
+from .trace import Trace
+from .validation import Violation, check_invariant, find_anomalies
+
+__all__ = [
+    "Trace",
+    "Evidence",
+    "Claim",
+    "ClaimStatus",
+    "Transition",
+    "Decision",
+    "Conflict",
+    "check_invariant",
+    "find_anomalies",
+    "Violation",
+    "explain_claim",
+    "active_state",
+    "downstream",
+    "unresolved_conflicts",
+    "compare",
+    "TraceDiff",
+]
