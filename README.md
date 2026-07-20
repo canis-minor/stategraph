@@ -2,18 +2,28 @@
 
 # StateGraph
 
-**Semantic state provenance for AI agents.**
+**Semantic debugging for long-running AI agents.**
 
 > **Boundary.** StateGraph models semantic provenance and decision justification. It is
 > not an execution tracing system or a benchmark.
 
 ![status: research prototype](https://img.shields.io/badge/status-research%20prototype-orange)
 
-StateGraph records not what an agent *executed*, but what it *believed*, why the
-belief changed, and which decisions depended on it. Where a conventional trace shows
-`tool called → memory read → answer`, StateGraph shows the **claims** the agent held,
-the **evidence** that supported or contradicted them, how **conflicts** were resolved,
-the **transitions** its state went through, and the **decisions** each claim justified.
+An agent can take the **right action for the wrong reason** — deciding on a belief that
+a newer observation already made obsolete. An execution trace won't catch it: the tool
+calls succeeded and the answer looks fine. StateGraph makes the agent's **beliefs** and
+the **reasons behind its decisions** inspectable, so you can find that class of bug.
+
+**Two commands:**
+
+```bash
+stategraph inspect run.yaml       # what does the agent believe now — and what became obsolete?
+stategraph explain run.yaml D1    # why does this decision exist — and is it still valid?
+```
+
+Under the hood it records what the agent *believed* (not what it executed): the
+**claims** it held, the **evidence** behind them, how **conflicts** resolved, the
+**transitions** its state went through, and which **decisions** each claim justified.
 
 > **The v0.1 invariant** (everything else serves it): *every decision must reference
 > the active claims that justify it, and every active claim must trace back to
@@ -174,11 +184,22 @@ unresolved_conflicts(trace)      # open contradictions (disputed claims / unreso
 ## Scope
 
 Small on purpose: the semantic model, the invariant validator, the four queries, a
-semantic diff, the paired experiment, and (v0.2) the terminal Semantic Inspector.
-**Still deferred:** an HTML/web viewer, interactive graph visualization, framework
-adapters, automatic extraction from AgentTrace, and counterfactual replay. Reuse
-*ideas* from AgentTrace, not its product shell — validate the representation before
-building infrastructure around it. See [DESIGN.md](DESIGN.md).
+semantic diff, the paired experiment, and the terminal `inspect` (v0.2) / `explain`
+(v0.3) commands. **Still deferred:** an HTML/web viewer, interactive graph
+visualization, framework adapters, automatic extraction from AgentTrace, and
+counterfactual replay. See [DESIGN.md](DESIGN.md).
+
+## Roadmap
+
+The product loop is **inspect → explain → user feedback → next feature** — *not* a fixed
+pipeline. `inspect` (what's true) and `explain` (why) are the coherent MVP; the next
+command is deliberately **not** pre-decided. Candidates like `diff` (what changed) and
+`timeline` (when did it change) wait on real feedback — a feature ships when engineers
+building agents ask for it, not because a roadmap listed it.
+
+Every feature must answer one question: *does this help an engineer understand an
+agent's semantic state better than they could yesterday?* If the honest answer is "it's
+kind of neat," it doesn't ship.
 
 ## Status
 
