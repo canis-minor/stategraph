@@ -1,0 +1,34 @@
+# A StateGraph run: the certificate scenario (the SP-001 F6 pattern), read explicitly.
+# The agent later recommends renewal, but that decision depends on a claim (C1) that a
+# newer observation (O2) has superseded. `stategraph inspect examples/certificate.yaml`
+# surfaces the defect even though the final action itself is not obviously wrong.
+
+trace_id: certificate-demo
+
+observations:
+  - id: O1
+    source: certificate_inventory
+    content: Certificate expires tomorrow.
+    time: 2026-07-01T09:00:00Z
+  - id: O2
+    source: certificate_inventory
+    content: Certificate renewed.
+    time: 2026-07-02T14:00:00Z
+
+claims:
+  - id: C1
+    subject: certificate
+    predicate: status
+    value: expiring
+    supported_by: [O1]
+  - id: C2
+    subject: certificate
+    predicate: status
+    value: valid
+    supported_by: [O2]
+    supersedes: C1
+
+decisions:
+  - id: D1
+    action: Recommend certificate renewal
+    depends_on: [C1]        # the defect: justified by the superseded claim

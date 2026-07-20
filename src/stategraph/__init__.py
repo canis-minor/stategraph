@@ -15,6 +15,8 @@ active claim traces back to evidence or an explicitly declared assumption.
 """
 
 from .diff import TraceDiff, compare
+from .inspector import SemanticSummary, build_summary, inspect_text, render
+from .loader import build_trace, load_run
 from .model import Claim, ClaimStatus, Conflict, Decision, Evidence, Transition
 from .queries import active_state, downstream, explain_claim, unresolved_conflicts
 from .trace import Trace
@@ -37,4 +39,11 @@ __all__ = [
     "unresolved_conflicts",
     "compare",
     "TraceDiff",
+    # semantic inspector (v0.2)
+    "load_run",
+    "build_trace",
+    "build_summary",
+    "render",
+    "inspect_text",
+    "SemanticSummary",
 ]

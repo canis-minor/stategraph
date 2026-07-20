@@ -52,8 +52,42 @@ AgentTrace makes agent execution **observable**. StateGraph makes agent state ch
 ```bash
 pip install -e '.[dev]'
 python examples/certificate/experiment.py   # the failure-localization experiment
+stategraph inspect examples/certificate.yaml # the semantic inspector (v0.2)
 pytest -q
 ```
+
+## Semantic Inspector (v0.2)
+
+`stategraph inspect <run>` reads a semantic run and answers, in one screen, *what is
+believed now, why, what became obsolete, which decisions are affected, and what looks
+wrong* — no graph, no web UI:
+
+```text
+$ stategraph inspect examples/certificate.yaml
+Semantic Summary
+================
+
+Current State
+  Certificate
+    status: valid
+
+Superseded Observations
+  O1  (superseded by O2)
+    Certificate expires tomorrow.
+
+Affected Decisions
+  D1  Recommend certificate renewal
+    depends on: certificate.status = expiring  [superseded]
+
+Warnings
+  ⚠ Decision D1 depends on superseded state.
+```
+
+It consumes an **explicit** StateGraph run (claims + dependencies) — not a benchmark
+case's neutral raw facts, which deliberately omit the semantics. That keeps StateGraph
+from inferring (a non-goal) and keeps the benchmark neutral: to inspect a Semantic-Track
+case, inspect a StateGraph *annotation* of it. `explain` and `diff` are reserved (their
+library functions `explain_claim` / `compare` already exist).
 
 ```python
 from stategraph import Trace, check_invariant, explain_claim
@@ -101,15 +135,16 @@ unresolved_conflicts(trace)      # open contradictions (disputed claims / unreso
 
 ## Scope
 
-v0.1 is intentionally small: the semantic model, the invariant validator, the four
-queries, a semantic diff, and the paired experiment. **Deferred on purpose:** JSONL
-storage, a general graph engine, a CLI, an HTML viewer, framework adapters, and
-counterfactual replay. Reuse *ideas* from AgentTrace, not its product shell — validate
-the representation before building infrastructure around it. See [DESIGN.md](DESIGN.md).
+Small on purpose: the semantic model, the invariant validator, the four queries, a
+semantic diff, the paired experiment, and (v0.2) the terminal Semantic Inspector.
+**Still deferred:** an HTML/web viewer, interactive graph visualization, framework
+adapters, automatic extraction from AgentTrace, and counterfactual replay. Reuse
+*ideas* from AgentTrace, not its product shell — validate the representation before
+building infrastructure around it. See [DESIGN.md](DESIGN.md).
 
 ## Status
 
-**Research prototype.** Model, invariant, queries, diff, and the 5-case experiment
-work and are tested (`pytest`, 15 tests). The open research question is H1: *does
-explicit state provenance localize failures better than a conventional operational
-trace?* — this repo is built to test that, not to assume it.
+**Research prototype.** Model, invariant, queries, diff, the 5-case experiment, and the
+`stategraph inspect` CLI work and are tested (`pytest`, 21 tests). The open research
+question is H1: *does explicit state provenance localize failures better than a
+conventional operational trace?* — this repo is built to test that, not to assume it.
