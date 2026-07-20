@@ -1,9 +1,10 @@
 """The ``stategraph`` command.
 
-    stategraph inspect run.yaml     # print a semantic summary
+    stategraph inspect run.yaml          # a semantic summary of the whole run
+    stategraph explain run.yaml D1       # why one decision exists
 
-``explain`` and ``diff`` are reserved for future work (the library functions
-``explain_claim`` and ``compare`` already exist; only the CLI surface is deferred).
+``diff`` is reserved for future work (the library function ``compare`` already exists;
+only the CLI surface is deferred).
 """
 
 from __future__ import annotations
@@ -12,19 +13,23 @@ import argparse
 import sys
 from pathlib import Path
 
+from .explainer import UnknownDecision, explain_decision_text
 from .inspector import inspect_text
 from .loader import load_run
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="stategraph", description="Inspect a semantic run.")
+    parser = argparse.ArgumentParser(prog="stategraph", description="Inspect semantic runs.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_inspect = sub.add_parser("inspect", help="print a semantic summary of a run")
     p_inspect.add_argument("run", type=Path, help="a StateGraph run file (.yaml/.json)")
 
+    p_explain = sub.add_parser("explain", help="explain why one decision exists")
+    p_explain.add_argument("run", type=Path, help="a StateGraph run file (.yaml/.json)")
+    p_explain.add_argument("decision_id", help="the decision to explain, e.g. D1")
+
     # Reserved for future work — recognized so the surface is discoverable.
-    sub.add_parser("explain", help="(reserved) provenance chain for one decision")
     sub.add_parser("diff", help="(reserved) semantic changes between two runs")
 
     args = parser.parse_args(argv)
@@ -36,8 +41,21 @@ def main(argv: list[str] | None = None) -> int:
         print(inspect_text(load_run(args.run)))
         return 0
 
-    if args.cmd in ("explain", "diff"):
-        print(f"`stategraph {args.cmd}` is reserved for future work.", file=sys.stderr)
+    if args.cmd == "explain":
+        if not args.run.exists():
+            print(f"no such file: {args.run}", file=sys.stderr)
+            return 1
+        trace = load_run(args.run)
+        try:
+            print(explain_decision_text(trace, args.decision_id))
+        except UnknownDecision:
+            known = ", ".join(trace.decisions) or "(none)"
+            print(f"no decision '{args.decision_id}' in {args.run}; known: {known}", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.cmd == "diff":
+        print("`stategraph diff` is reserved for future work.", file=sys.stderr)
         return 2
 
     return 1

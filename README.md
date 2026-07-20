@@ -55,7 +55,8 @@ AgentTrace makes agent execution **observable**. StateGraph makes agent state ch
 ```bash
 pip install -e '.[dev]'
 python examples/certificate/experiment.py   # the failure-localization experiment
-stategraph inspect examples/certificate.yaml # the semantic inspector (v0.2)
+stategraph inspect examples/certificate.yaml    # semantic summary of the run (v0.2)
+stategraph explain examples/certificate.yaml D1 # why one decision exists (v0.3)
 pytest -q
 ```
 
@@ -89,8 +90,42 @@ Warnings
 It consumes an **explicit** StateGraph run (claims + dependencies) — not a benchmark
 case's neutral raw facts, which deliberately omit the semantics. That keeps StateGraph
 from inferring (a non-goal) and keeps the benchmark neutral: to inspect a Semantic-Track
-case, inspect a StateGraph *annotation* of it. `explain` and `diff` are reserved (their
-library functions `explain_claim` / `compare` already exist).
+case, inspect a StateGraph *annotation* of it.
+
+### Explain one decision (v0.3)
+
+`stategraph explain <run> <decision>` answers *why does this decision exist?* — the
+state it depends on, the observations behind it, whether any of it has been superseded,
+the dependency chain, and what to do about it:
+
+```text
+$ stategraph explain examples/certificate.yaml D1
+Decision
+
+D1
+Recommend certificate renewal
+────────────────────────────────────────────
+Current Supporting State
+
+certificate.status = expiring   [superseded]
+────────────────────────────────────────────
+Superseded By
+
+O2  (2026-07-02 14:00:00+00:00)
+  Certificate renewed.
+────────────────────────────────────────────
+Reasoning
+
+Decision D1 depends on a semantic state that has already been superseded.
+────────────────────────────────────────────
+Recommendation
+
+Review whether the decision should instead depend on the newer observation (O2).
+```
+
+Reserved for later: `stategraph diff` (v0.4, semantic change between two runs — the
+library function `compare` already exists) and `stategraph timeline` (v0.5). Since
+StateGraph has no persistence, `explain` takes the run file plus the decision id.
 
 ```python
 from stategraph import Trace, check_invariant, explain_claim
@@ -148,6 +183,7 @@ building infrastructure around it. See [DESIGN.md](DESIGN.md).
 ## Status
 
 **Research prototype.** Model, invariant, queries, diff, the 5-case experiment, and the
-`stategraph inspect` CLI work and are tested (`pytest`, 21 tests). The open research
-question is H1: *does explicit state provenance localize failures better than a
-conventional operational trace?* — this repo is built to test that, not to assume it.
+`stategraph inspect` / `stategraph explain` CLI work and are tested (`pytest`, 26 tests).
+The open research question is H1: *does explicit state provenance localize failures
+better than a conventional operational trace?* — this repo is built to test that, not to
+assume it.

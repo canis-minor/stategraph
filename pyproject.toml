@@ -1,6 +1,6 @@
 [project]
 name = "stategraph"
-version = "0.2.0"
+version = "0.3.0"
 description = "StateGraph — semantic state provenance for AI agents: which evidence changed the agent's state, and which decisions depended on it"
 requires-python = ">=3.11"
 authors = [{ name = "Ruxi Zhang", email = "ruxiz2018@gmail.com" }]

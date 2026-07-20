@@ -15,6 +15,13 @@ active claim traces back to evidence or an explicitly declared assumption.
 """
 
 from .diff import TraceDiff, compare
+from .explainer import (
+    DecisionExplanation,
+    UnknownDecision,
+    explain_decision,
+    explain_decision_text,
+    render_decision,
+)
 from .inspector import SemanticSummary, build_summary, inspect_text, render
 from .loader import build_trace, load_run
 from .model import Claim, ClaimStatus, Conflict, Decision, Evidence, Transition
@@ -46,4 +53,10 @@ __all__ = [
     "render",
     "inspect_text",
     "SemanticSummary",
+    # decision explainer (v0.3)
+    "explain_decision",
+    "explain_decision_text",
+    "render_decision",
+    "DecisionExplanation",
+    "UnknownDecision",
 ]
