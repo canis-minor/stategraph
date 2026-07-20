@@ -4,6 +4,9 @@
 
 **Semantic state provenance for AI agents.**
 
+> **Boundary.** StateGraph models semantic provenance and decision justification. It is
+> not an execution tracing system or a benchmark.
+
 ![status: research prototype](https://img.shields.io/badge/status-research%20prototype-orange)
 
 StateGraph records not what an agent *executed*, but what it *believed*, why the
