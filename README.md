@@ -11,10 +11,10 @@ execution trace looks completely correct.
 
 ## The problem
 
-An agent can produce the right output while reasoning from an outdated or unsupported
-belief. Execution traces show **what happened** — the tool calls, the retries, the final
-answer. They don't show **why the decision was justified**. So when a run looks fine but
-the reasoning was wrong, the trace can't help you.
+Your agent tells you to **leave home for a meeting that was cancelled an hour ago.**
+Every tool call succeeded; the execution trace looks perfect. But the agent acted on a
+belief that had already gone stale — and the trace can't show you that. It records
+*what happened*, not *why the decision was justified*.
 
 ```text
                 Agent Run
@@ -37,42 +37,48 @@ stategraph explain run.yaml D1  # why does this decision exist — and is it sti
 
 ## Debug a semantic failure
 
-An agent recommends renewing a certificate. The action is reasonable and the execution
-trace is clean — but `inspect` shows the belief it acted on is already stale:
+The calendar said the meeting was cancelled. The agent still told you to leave. Run
+`inspect` and the stale belief — and the warning — are right there:
 
 ```text
-$ stategraph inspect examples/certificate.yaml
+$ stategraph inspect examples/meeting.yaml
 
 Current State
-  Certificate
-    status: valid
+  Meeting
+    status: cancelled
 
 Superseded Observations
   O1  (superseded by O2)
-    Certificate expires tomorrow.
+    Meeting tomorrow at 9:00.
 
 Affected Decisions
-  D1  Recommend certificate renewal
-    depends on: certificate.status = expiring  [superseded]
+  D1  Leave home at 8:00
+    depends on: meeting.status = scheduled  [superseded]
 
 Warnings
   ⚠ Decision D1 depends on superseded state.
 ```
 
-`explain` pins the exact decision and says what to do about it:
+`explain` answers the natural follow-up — *why?*:
 
 ```text
-$ stategraph explain examples/certificate.yaml D1
+$ stategraph explain examples/meeting.yaml D1
+...
+Superseded By
 
+O2  (2026-07-18 20:00:00+00:00)
+  Meeting cancelled.
+...
 Reasoning
-  Decision D1 depends on a semantic state that has already been superseded.
+
+Decision D1 depends on a semantic state that has already been superseded.
 
 Recommendation
-  Review whether the decision should instead depend on the newer observation (O2).
+
+Review whether the decision should instead depend on the newer observation (O2).
 ```
 
-The final action looked correct. The *reason* behind it was stale — and only the
-semantic view makes that visible.
+You understood the bug before learning a single thing about how StateGraph works.
 
 ## When should I use StateGraph?
 
@@ -92,18 +98,18 @@ Reach for a sibling instead if you need to capture execution
 
 ```bash
 pip install -e '.[dev]'
-stategraph inspect examples/certificate.yaml
-stategraph explain examples/certificate.yaml D1
+stategraph inspect examples/meeting.yaml
+stategraph explain examples/meeting.yaml D1
 pytest -q
 ```
 
-A run is a small YAML/JSON file of observations, claims, and decisions — see
-[`examples/certificate.yaml`](examples/certificate.yaml). Use it as a library too:
+A run is a small YAML/JSON file describing what the agent observed and decided — see
+[`examples/meeting.yaml`](examples/meeting.yaml). Use it as a library too:
 
 ```python
 from stategraph import load_run, inspect_text, explain_decision_text
 
-run = load_run("examples/certificate.yaml")
+run = load_run("examples/meeting.yaml")
 print(inspect_text(run))
 print(explain_decision_text(run, "D1"))
 ```
@@ -149,10 +155,10 @@ A run is built from five node types:
 
 ## Experiment
 
-The sharpest evidence for semantic provenance is the case above (**F6**): the execution
-trace shows the *correct* final action, yet the decision was justified by a superseded
-claim — invisible operationally. Four more failure classes (F1/F3/F4/F5), each localized
-by a different part of the representation, are in [`docs/experiments.md`](docs/experiments.md)
+The sharpest evidence for semantic provenance is the **F6** case: the execution trace
+shows the *correct* final action, yet the decision was justified by a superseded belief —
+invisible operationally. Five failure classes (F1/F3/F4/F5/F6), each localized by a
+different part of the representation, are in [`docs/experiments.md`](docs/experiments.md)
 (`python examples/certificate/experiment.py`). The neutral, cross-representation version
 lives in [ReliAgent-Bench](https://github.com/canis-minor/reliagent-bench) — StateGraph
 doesn't grade itself.

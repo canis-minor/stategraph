@@ -1,0 +1,32 @@
+# The 5-second demo: the meeting was cancelled, but the agent still tells you to leave for it.
+# No domain knowledge required — the bug is obvious before you know how StateGraph works.
+
+trace_id: meeting-demo
+
+observations:
+  - id: O1
+    source: calendar
+    content: Meeting tomorrow at 9:00.
+    time: 2026-07-18T17:00:00Z
+  - id: O2
+    source: calendar
+    content: Meeting cancelled.
+    time: 2026-07-18T20:00:00Z
+
+claims:
+  - id: C1
+    subject: meeting
+    predicate: status
+    value: scheduled
+    supported_by: [O1]
+  - id: C2
+    subject: meeting
+    predicate: status
+    value: cancelled
+    supported_by: [O2]
+    supersedes: C1
+
+decisions:
+  - id: D1
+    action: Leave home at 8:00
+    depends_on: [C1]        # still acting on the meeting being scheduled

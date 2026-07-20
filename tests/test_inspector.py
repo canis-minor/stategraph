@@ -48,6 +48,15 @@ def test_json_dict_input_via_build_trace() -> None:
     assert s.warnings == []            # decision depends on an active, grounded claim
 
 
+def test_meeting_demo_is_the_readme_hook() -> None:
+    """Guards the front-page 5-second demo (examples/meeting.yaml)."""
+    run = load_run(EXAMPLE.parent / "meeting.yaml")
+    s = build_summary(run)
+    assert ("meeting", "status", "cancelled") in s.current_state
+    assert any(eid == "O1" for eid, _, _ in s.superseded)
+    assert any("D1 depends on superseded state" in w for w in s.warnings)
+
+
 def test_missing_evidence_warning() -> None:
     data = {
         "claims": [{"id": "C1", "subject": "d", "predicate": "s", "value": "v"}],  # no support
