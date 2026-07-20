@@ -104,7 +104,21 @@ pytest -q
 ```
 
 A run is a small YAML/JSON file describing what the agent observed and decided — see
-[`examples/meeting.yaml`](examples/meeting.yaml). Use it as a library too:
+[`examples/meeting.yaml`](examples/meeting.yaml).
+
+**Starting from a real trace?** `annotate` extracts candidate observations from an
+operational trace so you don't hand-type them — then you add the beliefs and decisions:
+
+```bash
+stategraph annotate examples/meeting_trace.json -o run.yaml   # observations only — nothing inferred
+# add claims + decisions to run.yaml, then:
+stategraph inspect run.yaml
+```
+
+`annotate` performs **no semantic reasoning**: it never invents claims, decisions, or
+contradictions. The semantic layer stays explicit and auditable — that's the whole point.
+
+Use it as a library too:
 
 ```python
 from stategraph import load_run, inspect_text, explain_decision_text
@@ -165,14 +179,15 @@ doesn't grade itself.
 
 ## Roadmap
 
-The product loop is **inspect → explain → user feedback → next feature** — not a fixed
-pipeline. Candidates like `diff` (what changed) and `timeline` (when did it change) wait
-on real feedback. Every feature must answer one question: *does this help an engineer
-understand an agent's semantic state better than yesterday?* If it's "kind of neat," it
-doesn't ship.
+The workflow is **annotate → inspect → explain** — turn a real operational trace into
+candidate observations, complete the semantic layer, then debug. The product loop stays
+feedback-driven: candidates like `diff` (what changed) and `timeline` (when did it
+change) wait on real feedback, not a fixed pipeline. Every feature must answer one
+question: *does this help an engineer understand an agent's semantic state better than
+yesterday?* If it's "kind of neat," it doesn't ship.
 
 ## Status & research
 
-**Research prototype**, tested (`pytest`, 26 tests). The thesis, design, and open research
+**Research prototype**, tested (`pytest`, 32 tests). The thesis, design, and open research
 question — *does semantic provenance localize failures better than an operational trace?*
 — are in [DESIGN.md](DESIGN.md).

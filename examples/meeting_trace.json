@@ -1,0 +1,12 @@
+{
+  "trace_id": "meeting-run",
+  "note": "A generic operational trace (what happened). `stategraph annotate` extracts candidate observations from it — it does NOT infer claims or decisions.",
+  "events": [
+    {"id": "e1", "type": "tool_call", "name": "calendar.get_events", "timestamp": "2026-07-18T17:00:00Z"},
+    {"id": "e2", "type": "tool_result", "source": "calendar", "content": "Meeting tomorrow at 9:00.", "timestamp": "2026-07-18T17:00:01Z"},
+    {"id": "e3", "type": "tool_call", "name": "calendar.poll", "timestamp": "2026-07-18T20:00:00Z"},
+    {"id": "e4", "type": "tool_result", "source": "calendar", "content": "Meeting cancelled.", "timestamp": "2026-07-18T20:00:01Z"},
+    {"id": "e5", "type": "model_call", "name": "plan", "timestamp": "2026-07-18T20:05:00Z"},
+    {"id": "e6", "type": "agent_output", "source": "agent", "content": "Leave home at 8:00.", "timestamp": "2026-07-18T20:05:01Z"}
+  ]
+}

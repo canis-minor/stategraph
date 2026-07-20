@@ -14,6 +14,14 @@ active claim traces back to evidence or an explicitly declared assumption.
     assert not check_invariant(t.finish())
 """
 
+from .annotator import (
+    CandidateObservation,
+    annotate,
+    build_candidates,
+    load_operational_trace,
+    render_candidates,
+    to_skeleton_yaml,
+)
 from .diff import TraceDiff, compare
 from .explainer import (
     DecisionExplanation,
@@ -59,4 +67,11 @@ __all__ = [
     "render_decision",
     "DecisionExplanation",
     "UnknownDecision",
+    # trace annotator (v0.4)
+    "annotate",
+    "build_candidates",
+    "load_operational_trace",
+    "render_candidates",
+    "to_skeleton_yaml",
+    "CandidateObservation",
 ]
