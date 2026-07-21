@@ -115,6 +115,19 @@ stategraph annotate examples/meeting_trace.json -o run.yaml   # observations onl
 stategraph inspect run.yaml
 ```
 
+Real traces come in other shapes. A **source adapter** reshapes them into observations —
+`--source auto` detects the format (or name it explicitly):
+
+```bash
+stategraph annotate corpus/openhands/deploy-timeout/trace.json   # OpenHands trajectory, auto-detected
+```
+
+Adapters do a pure, mechanical reshape — no claims, decisions, or contradictions are ever
+inferred. Built-in: `generic` (StateGraph-native JSON/JSONL), `openhands`, and
+`swe-agent`. The growing
+[corpus](corpus/README.md) of real traces + semantic annotations lives under `corpus/`
+and `annotations/` — see [`docs/corpus.md`](docs/corpus.md).
+
 `annotate` performs **no semantic reasoning**: it never invents claims, decisions, or
 contradictions. The semantic layer stays explicit and auditable — that's the whole point.
 
@@ -180,11 +193,15 @@ doesn't grade itself.
 ## Roadmap
 
 The workflow is **annotate → inspect → explain** — turn a real operational trace into
-candidate observations, complete the semantic layer, then debug. The product loop stays
-feedback-driven: candidates like `diff` (what changed) and `timeline` (when did it
-change) wait on real feedback, not a fixed pipeline. Every feature must answer one
-question: *does this help an engineer understand an agent's semantic state better than
-yesterday?* If it's "kind of neat," it doesn't ship.
+candidate observations, complete the semantic layer, then debug. The current phase (v0.5,
+the *Real Agent Trace Initiative*) validates that loop on **real** traces: source adapters
+(OpenHands and SWE-agent live — the latter validated on a *captured* SWE-bench run;
+LangGraph and OpenAI Agents SDK planned) plus a public
+[corpus](corpus/README.md) of traces paired with semantic annotations and a
+[Bug Zoo](docs/bug-taxonomy.md) of semantic failure patterns. Data now matters more than
+new commands: candidates like `diff` and `timeline` wait on real feedback, not a fixed
+pipeline. Every feature must answer one question: *does this help an engineer understand
+an agent's semantic state better than yesterday?* If it's "kind of neat," it doesn't ship.
 
 ## Status & research
 

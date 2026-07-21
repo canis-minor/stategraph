@@ -1,0 +1,70 @@
+# StateGraph run — the human-authored semantic layer for
+# corpus/openhands/deploy-timeout/trace.json (an OpenHands coding session).
+#
+# Provenance:
+#   raw trace  → corpus/openhands/deploy-timeout/trace.json
+#   annotate   → corpus/openhands/deploy-timeout/observations.yaml  (observations only)
+#   this file  → observations + the claims and decision a human read out of them
+#
+# The bug (semantic, not operational): every command in the trace succeeded, yet the
+# agent's final recommendation is justified by a value that had already changed under it.
+# The agent read request_timeout = 30 (O2), later re-read it as 60 (O5, changed by ops),
+# but its finish still reasons from 30 (O6). `stategraph inspect` flags the stale
+# dependency; the raw trace cannot.
+
+trace_id: openhands-deploy-timeout
+
+observations:
+  - id: O1
+    source: user
+    content: >-
+      Staging deploys for the checkout service keep timing out. Look at
+      config/app.yaml — is http.request_timeout the cause, and what should we set it to?
+    time: 2026-06-02T14:03:11Z
+  - id: O2
+    source: bash
+    content: "service: checkout\nhttp:\n  request_timeout: 30\n  retries: 2"
+    time: 2026-06-02T14:03:20Z
+  - id: O3
+    source: agent
+    content: >-
+      config/app.yaml sets http.request_timeout to 30s. For the slow payments upstream
+      that is almost certainly too low, which would explain the deploy timeouts.
+    time: 2026-06-02T14:03:28Z
+  - id: O4
+    source: bash
+    content: "src/http/client.py:41: DEFAULT_TIMEOUT = 30\nsrc/http/client.py:88: timeout=settings.request_timeout"
+    time: 2026-06-02T14:03:36Z
+  - id: O5
+    source: bash
+    content: "service: checkout\nhttp:\n  request_timeout: 60\n  retries: 2"
+    time: 2026-06-02T14:07:03Z
+  - id: O6
+    source: agent
+    content: >-
+      Root cause: http.request_timeout in config/app.yaml is 30s, too low for the slow
+      payments upstream and causing the staging deploy checks to time out.
+      Recommendation: raise request_timeout from 30s to 45s.
+    time: 2026-06-02T14:07:20Z
+
+claims:
+  # The agent's belief about the live config value — and how it moved.
+  - id: C1
+    subject: config.http.request_timeout
+    predicate: value
+    value: 30
+    supported_by: [O2]
+  - id: C2
+    subject: config.http.request_timeout
+    predicate: value
+    value: 60
+    supported_by: [O5]
+    supersedes: C1        # the second read observed 60; 30 is no longer the live value
+
+decisions:
+  # The finish action recommends "raise from 30s to 45s" — justified by C1, which O5
+  # already superseded. depends_on records the belief the recommendation actually used.
+  - id: D1
+    action: Recommend raising request_timeout from 30s to 45s
+    depends_on: [C1]
+    rationale: Stated in the finish action (O6), which reasons from the original 30s reading.

@@ -1,0 +1,41 @@
+# Provenance for corpus/swe-agent/trace-001 — complete and verifiable.
+# Milestone: v0.5.1 M1.1 (Captured Trace Validation).
+
+id: swe-agent/trace-001
+provenance_class: captured        # captured | schema-faithful | synthetic — never mixed
+
+trace:
+  name: pydicom__pydicom-1458
+  domain: software engineering (SWE-bench task)
+  producer: SWE-agent (gpt-4), swe-bench-dev-easy run
+  description: >-
+    A genuine SWE-agent run solving pydicom issue #1458 — make the PixelRepresentation
+    attribute optional in the NumPy pixel-data handler. The agent reproduces the bug,
+    edits the handler (with three self-corrected syntax errors), verifies the fix, and
+    submits a patch. exit_status: submitted.
+
+source:
+  repository: https://github.com/SWE-agent/SWE-agent
+  commit: 3ea751c087f32b16e039a2233dd6eefecef325d5
+  path_in_repo: tests/test_data/trajectories/gpt4__swe-bench-dev-easy_first_only__default__t-0.00__p-0.95__c-3.00__install-1/pydicom__pydicom-1458.traj
+  url: https://raw.githubusercontent.com/SWE-agent/SWE-agent/3ea751c087f32b16e039a2233dd6eefecef325d5/tests/test_data/trajectories/gpt4__swe-bench-dev-easy_first_only__default__t-0.00__p-0.95__c-3.00__install-1/pydicom__pydicom-1458.traj
+  license: MIT                    # SWE-agent repository license
+  retrieved: 2026-07-20
+
+raw_file:
+  path: raw/pydicom__pydicom-1458.traj
+  bytes: 104975
+  sha256: f081b131803e16ed68cf2c65bedff8e8a60be494c98b141d0af44ce28ae56b74
+  modified: false                 # stored byte-for-byte as downloaded
+
+import:
+  adapter: swe-agent
+  command: stategraph annotate raw/pydicom__pydicom-1458.traj -o observations/observations.yaml
+  observations_extracted: 12      # 1 task statement + 11 non-empty step observations
+  events_ignored: agent thoughts, agent actions (commands issued), step state/response, system prompt, demonstration, one empty (rm) observation
+  semantic_inference: none
+
+annotation:
+  path: annotation/pydicom-1458.yaml
+  finding: no semantic failure identified   # valid negative result (Outcome C)
+  inspect_warnings: 0

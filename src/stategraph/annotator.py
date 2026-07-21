@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .adapters import load_source
+
 # Event kinds that never carry an observation on their own.
 _HARD_SKIP = {"retry", "branch", "merge", "error", "planner_step", "goal_created", "plan"}
 # Content-bearing fields, in priority order.
@@ -34,18 +36,15 @@ class CandidateObservation:
     time: str | None = None
 
 
-def load_operational_trace(path: str | Path) -> list[dict[str, Any]]:
-    """Read a generic operational trace: JSON (``{"events":[...]}`` or ``[...]``) or JSONL."""
-    p = Path(path)
-    text = p.read_text(encoding="utf-8").strip()
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        # Fall back to JSONL (one event per line).
-        return [json.loads(line) for line in text.splitlines() if line.strip()]
-    if isinstance(data, dict):
-        return list(data.get("events", []))
-    return list(data)
+def load_operational_trace(path: str | Path, source: str = "auto") -> list[dict[str, Any]]:
+    """Read an operational trace and reshape it into generic events.
+
+    ``source`` selects a format adapter (``"auto"`` detects it). The native generic
+    formats — ``{"events": [...]}``, a bare JSON list, or JSONL — are handled by the
+    ``generic`` adapter; real sources like OpenHands plug in as their own adapters.
+    """
+    _, events = load_source(path, source)
+    return events
 
 
 def build_candidates(events: list[dict[str, Any]]) -> list[CandidateObservation]:
@@ -144,9 +143,14 @@ def to_skeleton_yaml(cands: list[CandidateObservation], trace_id: str = "annotat
     return "\n".join(lines)
 
 
-def annotate(path: str | Path, trace_id: str | None = None) -> tuple[list[CandidateObservation], str]:
-    """Load a trace, extract candidates, and return (candidates, skeleton YAML)."""
-    events = load_operational_trace(path)
+def annotate(
+    path: str | Path, trace_id: str | None = None, source: str = "auto"
+) -> tuple[list[CandidateObservation], str]:
+    """Load a trace, extract candidates, and return (candidates, skeleton YAML).
+
+    ``source`` selects a format adapter (``"auto"`` detects it — see ``stategraph.adapters``).
+    """
+    events = load_operational_trace(path, source)
     cands = build_candidates(events)
     tid = trace_id or _trace_id(path, events)
     return cands, to_skeleton_yaml(cands, tid)

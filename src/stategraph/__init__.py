@@ -14,6 +14,7 @@ active claim traces back to evidence or an explicitly declared assumption.
     assert not check_invariant(t.finish())
 """
 
+from .adapters import Adapter, adapter_names, detect_source, load_source
 from .annotator import (
     CandidateObservation,
     annotate,
@@ -74,4 +75,9 @@ __all__ = [
     "render_candidates",
     "to_skeleton_yaml",
     "CandidateObservation",
+    # trace source adapters (v0.5)
+    "Adapter",
+    "adapter_names",
+    "detect_source",
+    "load_source",
 ]

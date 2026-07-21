@@ -14,6 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .adapters import adapter_names, detect_source
 from .annotator import annotate, render_candidates
 from .explainer import UnknownDecision, explain_decision_text
 from .inspector import inspect_text
@@ -27,6 +28,10 @@ def main(argv: list[str] | None = None) -> int:
     p_annotate = sub.add_parser("annotate", help="extract candidate observations from an operational trace")
     p_annotate.add_argument("trace", type=Path, help="an operational trace (.json/.jsonl)")
     p_annotate.add_argument("-o", "--out", type=Path, help="write a run skeleton (.yaml) to complete")
+    p_annotate.add_argument(
+        "-s", "--source", default="auto", choices=["auto", *adapter_names()],
+        help="trace format (default: auto-detect)",
+    )
 
     p_inspect = sub.add_parser("inspect", help="print a semantic summary of a run")
     p_inspect.add_argument("run", type=Path, help="a StateGraph run file (.yaml/.json)")
@@ -44,7 +49,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.trace.exists():
             print(f"no such file: {args.trace}", file=sys.stderr)
             return 1
-        cands, skeleton = annotate(args.trace)
+        matched = detect_source(args.trace, args.source)
+        cands, skeleton = annotate(args.trace, source=args.source)
+        print(f"Source: {matched} adapter\n")
         print(render_candidates(cands))
         if args.out:
             args.out.write_text(skeleton, encoding="utf-8")
